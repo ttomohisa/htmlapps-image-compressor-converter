@@ -48,7 +48,13 @@ async function main() {
               assert.doesNotMatch(await page.locator('body').innerText(), /完全ローカル処理|Fully local processing/i, label);
             }
             assert.equal(await page.locator('main').locator(buildSelector).count(), 0, label);
-            assert.equal(await page.locator('footer').isVisible(), width > 720, label);
+            const footer = page.locator('footer');
+            assert.equal(await footer.isVisible(), showBadge, label);
+            assert.equal(await page.locator('header .version-badge, #versionBadge').count(), 0, label);
+            assert.equal(await footer.locator('#footerVersion').textContent(), 'v' + version, label);
+            assert.equal(await footer.getByRole('link', {name:'GitHub', includeHidden:true}).getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-image-compressor-converter', label);
+            assert.equal(await page.locator('.drop-copy-desktop').first().isVisible(), showBadge, label);
+            assert.equal(await page.locator('#fileFallbackButton').isVisible(), width <= 767 || (hasTouch && height <= 600), label);
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
 
@@ -72,10 +78,10 @@ async function main() {
             const instructions = await steps.allInnerTexts();
             assert.match(instructions[1], language === 'ja' ? /自動.*プレビュー/ : /automatically.*preview/, label + ': automatic workflow');
             assert.ok(instructions.every(step => step.length <= (language === 'ja' ? 40 : 80)), label + ': concise steps');
-            const topics = body.locator('details');
-            assert.equal(await topics.count(), 3, label);
+            const topics = body.locator(':scope > details');
+            assert.equal(await topics.count(), 4, label);
             for (const topic of await topics.all()) {
-              const summary = topic.locator('summary');
+              const summary = topic.locator(':scope > summary');
               await summary.focus();
               await summary.press('Enter');
               assert.equal(await topic.evaluate(el => el.open), true, label);
@@ -87,8 +93,15 @@ async function main() {
             assert.equal(await page.locator(buildSelector).isVisible(), true, label);
             for (const id of ['buildInfo']) assert.equal(await page.locator('#' + id).count(), 1, label);
 
-            assert.equal(await page.locator('#versionBadge').innerText(), 'v' + version, label + ': header version');
-            assert.ok((await page.locator('#buildInfo').innerText()).includes(' v' + version + ' · '), label + ': localized build text');
+            const info = body.locator('#buildInfo');
+            const infoToggle = info.locator(':scope > summary');
+            assert.equal(await infoToggle.innerText(), language === 'ja' ? 'アプリ情報' : 'App information', label);
+            await infoToggle.click();
+            assert.equal(await info.locator('#buildVersion').textContent(), 'v' + version, label);
+            assert.match(await info.innerText(), /MIT License/, label);
+            const manifest = JSON.parse(await page.locator('script').last().textContent().then(s => s.match(/^const BUILD_MANIFEST=(.*);$/m)[1]));
+            assert.equal(await info.locator('#builtAt').textContent(), new Date(manifest.generatedAtUtc).toISOString().slice(0,16).replace('T',' ')+' UTC', label);
+            await infoToggle.click();
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
             const finalItem = page.locator('#buildInfo');
             const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();

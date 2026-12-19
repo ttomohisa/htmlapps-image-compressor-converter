@@ -73,13 +73,13 @@ To adjust settings first, turn off **Compress on import** / **追加時に自動
 - Help starts with three short steps using the actions visible on the current screen. Separate expandable topics cover multiple images, formats and size limits, and privacy.
 - Help keeps its heading and Close fixed while only its body scrolls within the available viewport and safe areas. Preserve the existing Export and Viewer shell allocations. Confirmation uses its own fixed header and internally scrolling body so short/narrow action buttons remain reachable.
 - The narrow Viewer toolbar reserves its existing button widths while its zoom range can shrink; the comparison range stays inside the toolbar. Export grid/code content has zero-minimum containment instead of forcing horizontal overflow.
-- At widths up to 420px, the title/version wrap without shrinking language or Help actions. Preserve the brand artwork.
+- At widths up to 420px, the app title wraps without shrinking language or Help actions. Preserve the brand artwork.
 - Hide the local-processing badge and header subtitle at widths up to 720px and on touch devices with a viewport height up to 600px, including landscape phones. Privacy details remain available in Help.
 - Acceptance requires actual short/narrow JA/EN bounds, tail reachability, wheel, Tab and dismissal/focus checks. Source contracts do not establish native geometry. Full image conversion, other dialogs/settings and actual saves remain separate audit gates.
 
 ## Acceptance criteria
 
-- The header, Help and build manifest report the version from `app.config.json`.
+- App information in Help and the desktop footer show the version from `app.config.json`, matching the build manifest. The header shows only the app identity and actions.
 - No unresolved build placeholders or prohibited external runtime assets exist in generated artifacts.
 - `dist/index.html` works when opened directly with `file://` in a current browser.
 - Automatic compression, manual conversion, target-size mode, comparison, Base64 and ZIP functions work without runtime network access.
@@ -105,7 +105,7 @@ To adjust settings first, turn off **Compress on import** / **追加時に自動
 
 ## Mobile footer and Help build information
 
-- Hide the informational page footer at the existing 720px smartphone breakpoint. Preserve functional bottom controls.
-- Keep the existing build information as the final item of Help’s independently scrollable body, with its unique IDs and localization unchanged. Build information remains available at every width.
+- Hide the informational page footer and desktop drop instructions at the 720px smartphone breakpoint and on touch devices up to 600px tall. The file-picker fallback remains available. Preserve functional bottom controls.
+- A collapsed App information disclosure ends Help’s independently scrollable body at every width. It contains the version, license with its full text, and generated UTC timestamp. The desktop footer shows the version, MIT License and a link to the repository.
 - Use “Fully local processing” for the exact 完全ローカル処理 label; preserve detailed privacy explanations.
 - Focused PR Chromium checks cover the official generated variants in JA/EN at desktop, breakpoint, narrow and short sizes, the Start description, desktop-only badge, final Help reachability, dismissal, errors and runtime network. Keep four screenshots plus failure evidence. These layout checks are not a new full main-flow audit.

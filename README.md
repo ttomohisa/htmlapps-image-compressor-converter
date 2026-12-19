@@ -32,6 +32,8 @@ On a phone, the file list sits below the preview. **View results** in the bottom
 
 ![Mobile UI](assets/screenshot-mobile-en.png)
 
+Find the version, license and build time (UTC) under **? → App information**.
+
 ## Compression settings
 
 - For an upload limit, enable **Target size**, enter the limit in KB and check the file size after conversion. Choose **Appearance first** or **Size first** to set your priority.

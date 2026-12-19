@@ -14,7 +14,7 @@
 - The Web assets ZIP and copied `<picture>` markup use the edited filename and output dimensions. Renamed files with spaces or non-ASCII characters can be referenced by the packaged snippet.
 - Shortened Help to three device-specific steps with expandable tips. The header describes batch compression, resizing and conversion. The drop arrow points down, and the header and footer align with the loaded image workspace.
 - Replaced the Start screen headline with a short description above the image picker. The local-processing badge is visible on desktop and hidden on mobile.
-- Moved build information to the end of Help, hid the informational footer at widths of 720 px or less, and aligned the header, local-processing badge and Help with the shared app design.
+- Removed the header version badge. Version, license and UTC build time are under **App information** in Help. The desktop footer shows the version, license and repository link. Phones, including in landscape, hide the footer and drag-and-drop prompt; file selection remains available.
 - Added automatic GitHub Releases for version increases on `main`, with direct downloads of the verified standalone HTML and its self-extracting variant.
 
 ## 1.1.2 - 2026-10-10

@@ -6,13 +6,14 @@ import { app, html } from './app-harness.mjs';
 const config = JSON.parse(readFileSync(new URL('../app.config.json', import.meta.url), 'utf8'));
 const versionLabel = 'v' + config.version;
 
-test('header and Help share the configured release version and preserve privacy labels', () => {
+test('only App information and the informational footer show the configured release version', () => {
   assert.match(html, /"完全ローカル処理"/);
   assert.match(html, /"Fully local processing"/);
   const h = app([]);
   h.setLang('ja');
-  assert.equal(h.E.versionBadge.textContent, versionLabel);
-  assert.ok(h.E.buildInfo.textContent.includes(' ' + versionLabel));
+  assert.doesNotMatch(html.match(/<header\b[\s\S]*?<\/header>/)[0], /versionBadge|version-badge/);
+  assert.equal(h.E.buildVersion.textContent, versionLabel);
+  assert.equal(h.E.footerVersion.textContent, versionLabel);
 });
 
 test('header controls localize accessible names through repeated bound language clicks', () => {
@@ -28,7 +29,7 @@ test('header controls localize accessible names through repeated bound language 
     assert.equal(h.E.languageButton.title, h.E.languageButton.getAttribute('aria-label'));
     assert.equal(h.E.helpButton.getAttribute('aria-label'), japanese ? '使い方と注意事項' : 'How to use & notes');
     assert.equal(h.E.helpButton.title, h.E.helpButton.getAttribute('aria-label'));
-    assert.equal(h.E.versionBadge.textContent, versionLabel);
+    assert.equal(h.E.buildVersion.textContent, versionLabel);
     assert.equal(h.saved.get('image-toolkit.lang'), language);
     h.S.items.forEach((item, index) => assert.equal(item.output, outputs[index]));
     h.E.languageButton.click();
