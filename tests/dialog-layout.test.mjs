@@ -24,11 +24,10 @@ test('Help allocates a fixed header and internally scrolling body within the vie
   for(const expected of [/min-height:0/,/flex:1 1 auto/,/max-height:none/,/overflow:auto/,/overscroll-behavior:contain/])assert.match(body,expected);
 });
 
-test('narrow title and version wrap while header actions remain separate',()=>{
+test('narrow title wraps while header actions remain separate',()=>{
   const start=html.indexOf('@media(max-width:420px)');assert.ok(start>=0);
   const narrow=html.slice(start,html.indexOf('</style>',start));
-  assert.match(narrow,/\.brand-name\{[^}]*display:flex[^}]*flex-wrap:wrap[^}]*white-space:normal[^}]*overflow:visible/);
-  assert.match(narrow,/\.version-badge\{[^}]*flex:0 0 auto[^}]*margin-left:0/);
+  assert.match(narrow,/\.brand-name\{[^}]*white-space:normal[^}]*overflow:visible/);
   assert.match(narrow,/\.header-actions\{[^}]*flex-shrink:0/);
 });
 
@@ -78,6 +77,6 @@ test('existing build information is unique and the final Help body item, not pag
   const help = html.match(/<dialog\b[^>]*id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1] || '';
   assert.doesNotMatch(main, /data-i18n="buildInfo"|id="buildInfo"/);
   assert.doesNotMatch(html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0], /id="buildInfo"/);
-  assert.match(help, /<span id="buildInfo">[^<]+<\/span><\/div>$/);
+  assert.match(help, /<details id="buildInfo"[^>]*>[\s\S]*<dl\b[\s\S]*<\/dl>[\s\S]*<\/details><\/div>$/);
   for (const id of ['buildInfo']) assert.equal(html.split(`id="${id}"`).length, 2, id);
 });
