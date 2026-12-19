@@ -36,6 +36,9 @@ Find the version, license and build time (UTC) under **? → App information**.
 
 ## Compression settings
 
+- To redo one file in a batch, preview it first. In **Apply to**, select **This image only** and check the filename, then choose **Compress** or **Convert with settings**. **All images** includes files hidden by the list filter. Neither action changes your ZIP checkboxes.
+- **Over limit only** appears after a conversion with a size target. Each result is compared with the limit used for that file, not a later edit to the settings. The list shows how much larger the output is. Filtering does not change the preview or which files are saved.
+
 - For an upload limit, enable **Target size**, enter the limit in KB and check the file size after conversion. Choose **Appearance first** or **Size first** to set your priority.
 - To resize or convert to a specific format, open **Advanced settings**, set the dimensions or format and select **Convert with settings**. Turn off **Keep source if output is larger** to always save in the selected format.
 

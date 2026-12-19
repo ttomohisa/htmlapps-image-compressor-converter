@@ -2,6 +2,7 @@
 
 ## 1.2.0 - 2026-11-27
 
+- Filter the image list to results over their own size limit and see the excess without altering ZIP contents. Compression settings can apply either automatic or manual conversion to just the previewed image, preserving the rest of the batch.
 - Adding images now starts compression on your device. Later imports compress only the new images and preserve previous results. Turn off **Compress on import** to adjust settings before starting.
 - The preview and its save action open beside the file list on desktop and above it on phones. Batch save and checked ZIP controls are grouped with the list. Purpose presets, size limits and manual conversion are available in compression settings.
 - Fixed keyboard activation of the folder picker. Enter and Space now open the picker of the focused control.

@@ -3,8 +3,8 @@
   "source": "index.html",
   "output": "index.self-extract.html",
   "compression": "gzip",
-  "sourceBytes": 151395,
-  "outputBytes": 53972,
-  "sourceSha256": "fbb67fffe84aa71df03d45f1dfd6b64427c24775fe73712c3fffa20f820097f3",
-  "outputSha256": "5622b41380ee56a0f056dd4061ed9b3e26f6ed52c1b33ac83cfd40eedbeb775c"
+  "sourceBytes": 155178,
+  "outputBytes": 55968,
+  "sourceSha256": "be381ab11339fa93f9d8e2798099360190546147c921150828325e95c738a04a",
+  "outputSha256": "7396b98d2bdc4e6b463c54e61ffa75eb6de33ae26f6b77d0b2885b79fedfcb7c"
 }

@@ -137,3 +137,30 @@ test('canceling removal leaves the exact export membership and preview unchanged
   const a = app(); a.check('a', false); a.select('b'); await a.remove(false);
   assert.deepEqual(checked(a), ['b', 'c']); assert.equal(a.S.selectedId, 'b'); assert.equal(a.E.checkedCount.textContent, '2 checked outputs');
 });
+
+test('over-limit list uses each saved result’s own target, never changes ZIP membership', async () => {
+  const a = app([item('over'),item('exact'),item('free'),item('waiting','w.png','waiting')]);
+  for (const [i,x] of a.S.items.slice(0,3).entries()) await a.finalizeOutput(x,{blob:new Blob([new Uint8Array(i===1?5120:5121)]),width:2,height:2,quality:1},'image/png',{...a.S.settings,targetEnabled:i!==2,targetKb:5,keepSmaller:false});
+  a.renderList(); a.check('free',false); a.select('exact');
+  await a.saveCheckedZip(); const before=await entries(a.downloads.at(-1).blob,true);
+  a.node('overLimitFilter').checked=true; a.node('overLimitFilter').onchange();
+  assert.deepEqual(a.E.fileList.querySelectorAll('.file-row').map(e=>e.dataset.id),['over']);
+  assert.match(a.E.fileList.innerHTML,/1 B over/); assert.equal(a.sel().id,'exact');
+  a.S.settings.targetKb=100; a.setLang('ja'); a.renderList(); assert.match(a.E.fileList.innerHTML,/1 B超過/);
+  await a.saveCheckedZip(); assert.deepEqual(await entries(a.downloads.at(-1).blob,true),before);
+  await a.finalizeOutput(a.S.items[0],{blob:new Blob(['short']),width:2,height:2,quality:1},'image/png',{...a.S.settings,targetEnabled:true,targetKb:5,keepSmaller:false}); a.renderList();
+  assert.equal(a.node('filterEmpty').hidden,false); assert.equal(a.node('listFilterBar').hidden,false);
+  a.node('overLimitFilter').checked=false; a.node('overLimitFilter').onchange(); assert.equal(a.E.fileList.querySelectorAll('.file-row').length,4);
+});
+for (const action of ['processButton','smartOptimizeButton']) test(action+' respects current-only and all scopes independently of checked ZIP', async () => {
+  const a=app(); a.check('b',false); a.select('b'); Object.assign(a.S.settings,{format:'image/png',quality:25,resizeMode:'width',resizeValue:1,keepSmaller:false});
+  const snapshots=a.S.items.map(x=>x.output); a.node('runScope').value='current';
+  const p=a.E[action].onclick(); await a.flush(); await p;
+  assert.equal(a.S.items[0].output,snapshots[0]); assert.equal(a.S.items[2].output,snapshots[2]); assert.notEqual(a.sel().output,snapshots[1]); assert.equal(a.sel().output.width,1); assert.equal(a.sel().output.name,'edited-b.png'); assert.equal(a.S.exportChecked.get('b'),false);
+  a.node('runScope').value='all'; const q=a.E[action].onclick(); await a.flush(); await q; assert.equal(a.S.items.every(x=>x.output.width===1),true);
+});
+test('fractional KB limits compare whole output bytes; the exact excess stays readable', async()=>{
+  const a=app([item('one')]); const x=a.sel();
+  await a.finalizeOutput(x,{blob:new Blob([new Uint8Array(5131)]),width:1,height:1,quality:1},'image/png',{...a.S.settings,targetEnabled:true,targetKb:5.01,keepSmaller:false});
+  a.renderList(); assert.equal(x.output.targetBytes,5130); assert.match(a.E.fileList.innerHTML,/1 B over/);
+});

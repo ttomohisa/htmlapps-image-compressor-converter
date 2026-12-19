@@ -435,3 +435,48 @@ test('renamed Web assets resolve from both the copied and packaged picture marku
     assert.ok(!/[\s#]/.test(url) && entries.has(decodeURIComponent(url)), url);
   }
 });
+
+for (const [width,lang] of [[1280,'ja'],[320,'en']]) test('over-limit filter and single-image retry through the workbench at '+width+'px in '+lang, async () => {
+  await page.setViewportSize({width,height:820});
+  if(lang==='en') await page.locator('#languageButton').click();
+  const noise=await page.evaluate(()=>{
+    const c=document.createElement('canvas'); c.width=640; c.height=512;
+    const ctx=c.getContext('2d'), data=ctx.createImageData(c.width,c.height); let seed=1;
+    for(let i=0;i<data.data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0; data.data.set([seed&255,(seed>>>8)&255,seed>>>24,255],i);}
+    ctx.putImageData(data,0,0); return c.toDataURL().split(',')[1];
+  });
+  await page.locator('#autoCompressInput').uncheck();
+  await page.locator('#fileInput').setInputFiles([{name:'grain.png',mimeType:'image/png',buffer:Buffer.from(noise,'base64')},await png('logo.png')]);
+  await openSettings();
+  const advanced=page.locator('.advanced-settings');
+  if(!await advanced.evaluate(el=>el.open))await advanced.locator('summary').click();
+  await page.locator('[data-format="image/png"]').click();
+  await page.locator('#targetToggle').check({force:true});
+  await page.locator('#targetKb').fill('5.01');await page.locator('#targetKb').press('Tab');
+  await page.locator('#keepSmallerToggle').uncheck({force:true});
+  await page.locator('#processButton').click();
+  await waitForIdle(2);
+  const rows=page.locator('.file-row');
+  assert.equal(await page.locator('#overLimitCount').textContent(),'(1)');
+  await rows.filter({hasText:'logo.png'}).click();
+  const small=await downloadOutput();
+  await page.locator('#overLimitFilter').focus();
+  await page.keyboard.press('Space');
+  assert.equal(await rows.count(),1); assert.match(await rows.innerText(),/grain\.png/);
+  assert.match(await rows.innerText(), /超過|over/); assert.equal(await page.locator('#previewHeading').textContent(),'logo.png');
+  await rows.first().click(); await page.locator('#outputDetails summary').click();
+  await page.locator('#outputFilenameInput').fill('poster');await page.locator('#outputFilenameInput').press('Tab');
+  const savedZip=page.waitForEvent('download');
+  await page.locator('#fileOptions summary').click(); await page.locator('#saveCheckedButton').click();
+  const zip=await readFile(await (await savedZip).path());
+  assert.ok(zip.includes(Buffer.from('poster.png')) && zip.includes(Buffer.from('logo.png')));
+  await openSettings(); await page.locator('#runScope').selectOption('current');
+  assert.match(await page.locator('#runScope option:checked').innerText(),/grain\.png/);
+  await page.locator('#resizeMode').selectOption('width');await page.locator('#resizeValue').fill('12');await page.locator('#resizeValue').press('Tab');
+  await page.locator('#smartOptimizeButton').click();
+  await page.locator('#filterEmpty').waitFor();
+  assert.equal(await rows.count(),0); assert.equal(await page.locator('#outputFilenameInput').inputValue(),'poster');
+  await page.locator('#overLimitFilter').uncheck();await rows.filter({hasText:'logo.png'}).click();
+  assert.deepEqual(await downloadOutput(),small);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});
