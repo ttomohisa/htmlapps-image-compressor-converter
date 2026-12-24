@@ -25,7 +25,7 @@ test('header controls localize accessible names through repeated bound language 
     assert.equal(h.S.lang, language);
     assert.equal(h.document.documentElement.lang, language);
     assert.equal(h.E.languageButton.textContent, japanese ? 'EN' : 'JA');
-    assert.equal(h.E.languageButton.getAttribute('aria-label'), japanese ? 'Switch to English' : '日本語に切り替え');
+    assert.equal(h.E.languageButton.getAttribute('aria-label'), japanese ? '英語に切り替え' : 'Switch to Japanese');
     assert.equal(h.E.languageButton.title, h.E.languageButton.getAttribute('aria-label'));
     assert.equal(h.E.helpButton.getAttribute('aria-label'), japanese ? '使い方と注意事項' : 'How to use & notes');
     assert.equal(h.E.helpButton.title, h.E.helpButton.getAttribute('aria-label'));
