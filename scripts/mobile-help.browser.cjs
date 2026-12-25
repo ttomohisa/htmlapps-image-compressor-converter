@@ -33,7 +33,8 @@ async function main() {
             assert.ok(await page.getByRole('heading', { level: 1, name: /画像圧縮・変換ツール|Image Compressor & Converter/ }).isVisible(), label);
             assert.equal(await page.locator('.start-kicker, #heroTitle, [data-i18n="startTitle"]').count(), 0, label);
             const badge = page.locator('.local-badge');
-            const showBadge = width > 720 && !(hasTouch && height <= 600);
+            const desktopDrop = width > 720 && !(hasTouch && height <= 600);
+            const showBadge = desktopDrop && width > 820;
             assert.equal(await badge.isVisible(), showBadge, label + ': desktop privacy badge');
             if (showBadge) {
               assert.equal(await badge.innerText(), language === 'en' ? 'Fully local processing' : '完全ローカル処理', label);
@@ -49,11 +50,11 @@ async function main() {
             }
             assert.equal(await page.locator('main').locator(buildSelector).count(), 0, label);
             const footer = page.locator('footer');
-            assert.equal(await footer.isVisible(), showBadge, label);
+            assert.equal(await footer.isVisible(), page.viewportSize().width > 820, label);
             assert.equal(await page.locator('header .version-badge, #versionBadge').count(), 0, label);
             assert.equal(await footer.locator('#footerVersion').textContent(), 'v' + version, label);
             assert.equal(await footer.getByRole('link', {name:'GitHub', includeHidden:true}).getAttribute('href'), 'https://github.com/ttomohisa/htmlapps-image-compressor-converter', label);
-            assert.equal(await page.locator('.drop-copy-desktop').first().isVisible(), showBadge, label);
+            assert.equal(await page.locator('.drop-copy-desktop').first().isVisible(), desktopDrop, label);
             assert.equal(await page.locator('#fileFallbackButton').isVisible(), width <= 767 || (hasTouch && height <= 600), label);
 
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), label + ': page width');
@@ -95,15 +96,16 @@ async function main() {
 
             const info = body.locator('#buildInfo');
             const infoToggle = info.locator(':scope > summary');
-            assert.equal(await infoToggle.innerText(), language === 'ja' ? 'アプリ情報' : 'App information', label);
+            assert.equal(await infoToggle.innerText(), language === 'ja' ? 'アプリ情報' : 'About this app', label);
             await infoToggle.click();
             assert.equal(await info.locator('#buildVersion').textContent(), 'v' + version, label);
             assert.match(await info.innerText(), /MIT License/, label);
-            const manifest = JSON.parse(await page.locator('script').last().textContent().then(s => s.match(/^const BUILD_MANIFEST=(.*);$/m)[1]));
+            const manifest = JSON.parse(await page.locator('script:not([data-bk-info-actions])').last().textContent().then(s => s.match(/^const BUILD_MANIFEST=(.*);$/m)[1]));
             assert.equal(await info.locator('#builtAt').textContent(), new Date(manifest.generatedAtUtc).toISOString().slice(0,16).replace('T',' ')+' UTC', label);
             await infoToggle.click();
             await body.evaluate(el => { el.scrollTop = el.scrollHeight; });
             const finalItem = page.locator('#buildInfo');
+            await finalItem.scrollIntoViewIfNeeded();
             const finalBox = await finalItem.boundingBox(), bodyBox = await body.boundingBox();
             assert.ok(finalBox && bodyBox && finalBox.y >= 0 && finalBox.y + finalBox.height <= height && finalBox.y >= bodyBox.y - 1 && finalBox.y + finalBox.height <= bodyBox.y + bodyBox.height + 1, label + ': final Help item reachable');
             assert.ok(await body.evaluate(el => el.scrollWidth <= el.clientWidth + 1), label + ': Help width');

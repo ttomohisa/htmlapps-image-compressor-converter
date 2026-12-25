@@ -81,7 +81,7 @@ To adjust settings first, turn off **Compress on import** / **追加時に自動
 
 ## Acceptance criteria
 
-- App information in Help and the desktop footer show the version from `app.config.json`, matching the build manifest. The header shows only the app identity and actions.
+- About this app in Help and the desktop footer show the version from `app.config.json`, matching the build manifest. The header shows only the app identity and actions.
 - No unresolved build placeholders or prohibited external runtime assets exist in generated artifacts.
 - `dist/index.html` works when opened directly with `file://` in a current browser.
 - Automatic compression, manual conversion, target-size mode, comparison, Base64 and ZIP functions work without runtime network access.
@@ -107,7 +107,15 @@ To adjust settings first, turn off **Compress on import** / **追加時に自動
 
 ## Mobile footer and Help build information
 
-- Hide the informational page footer and desktop drop instructions at the 720px smartphone breakpoint and on touch devices up to 600px tall. The file-picker fallback remains available. Preserve functional bottom controls.
-- A collapsed App information disclosure ends Help’s independently scrollable body at every width. It contains the version, license with its full text, and generated UTC timestamp. The desktop footer shows the version, MIT License and a link to the repository.
+- Hide desktop drop instructions at the 720px smartphone breakpoint and on touch devices up to 600px tall. The file-picker fallback remains available. Preserve functional bottom controls.
+- A collapsed About this app disclosure ends Help’s independently scrollable body at every width. It contains the version, license with its full text, and generated UTC timestamp. The desktop footer shows the version, MIT License and a link to the repository.
 - Use “Fully local processing” for the exact 完全ローカル処理 label; preserve detailed privacy explanations.
 - Focused PR Chromium checks cover the official generated variants in JA/EN at desktop, breakpoint, narrow and short sizes, the Start description, desktop-only badge, final Help reachability, dismissal, errors and runtime network. Keep four screenshots plus failure evidence. These layout checks are not a new full main-flow audit.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.

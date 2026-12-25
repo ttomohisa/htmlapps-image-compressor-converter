@@ -6,7 +6,7 @@ import { app, html } from './app-harness.mjs';
 const config = JSON.parse(readFileSync(new URL('../app.config.json', import.meta.url), 'utf8'));
 const versionLabel = 'v' + config.version;
 
-test('only App information and the informational footer show the configured release version', () => {
+test('only About this app and the informational footer show the configured release version', () => {
   assert.match(html, /"完全ローカル処理"/);
   assert.match(html, /"Fully local processing"/);
   const h = app([]);

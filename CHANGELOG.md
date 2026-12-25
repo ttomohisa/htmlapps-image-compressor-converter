@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 ## 1.2.0 - 2026-11-27
 
 - Filter the image list to results over their own size limit and see the excess without altering ZIP contents. Compression settings can apply either automatic or manual conversion to just the previewed image, preserving the rest of the batch.

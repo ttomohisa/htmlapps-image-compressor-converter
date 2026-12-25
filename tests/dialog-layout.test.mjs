@@ -77,6 +77,6 @@ test('existing build information is unique and the final Help body item, not pag
   const help = html.match(/<dialog\b[^>]*id="helpDialog"[^>]*>([\s\S]*?)<\/dialog>/)?.[1] || '';
   assert.doesNotMatch(main, /data-i18n="buildInfo"|id="buildInfo"/);
   assert.doesNotMatch(html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)[0], /id="buildInfo"/);
-  assert.match(help, /<details id="buildInfo"[^>]*>[\s\S]*<dl\b[\s\S]*<\/dl>[\s\S]*<\/details><\/div>$/);
+  assert.match(help, /<details data-bk-about id="buildInfo"[^>]*>[\s\S]*<dl\b[\s\S]*<\/dl>[\s\S]*<\/details><\/div>$/);
   for (const id of ['buildInfo']) assert.equal(html.split(`id="${id}"`).length, 2, id);
 });
