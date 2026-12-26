@@ -743,8 +743,8 @@ async function runBatch(worker, doneMessage, items = S.items.slice()) {
         await new Promise(resolve => setTimeout(resolve, 0));
       }
       // Keep a user's in-progress selection. Recover from an unreadable selection
-        // only when there is a usable result and the selection is unchanged.
-        if (!S.cancelRequested && S.selectedId === selectedAtStart && sel()?.status === 'error' && !sel().output && firstSuccess?.output && isLive(firstSuccess)) {
+        // only for a single result. Keep the results shortcut for multiple outputs.
+        if (!S.cancelRequested && S.selectedId === selectedAtStart && sel()?.status === 'error' && !sel().output && firstSuccess?.output && isLive(firstSuccess) && S.items.filter(x => x.output).length === 1) {
           selectImage(firstSuccess.id);
         }
         const allOK = S.items.filter(x => x.status === 'done').length;

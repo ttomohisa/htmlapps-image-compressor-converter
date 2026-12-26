@@ -158,4 +158,4 @@ In Help, open **About this app** for the version, UTC build time, full app licen
 
 ## v1.2.1
 
-Distinguish batch and overall counts, select a newly converted image after a failed selection, and show keyboard focus on comparison controls.
+Distinguish batch and overall counts, select a single new result after a failed selection, and show keyboard focus on comparison controls.

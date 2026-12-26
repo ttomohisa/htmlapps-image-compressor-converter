@@ -122,4 +122,4 @@ To adjust settings first, turn off **Compress on import** / **追加時に自動
 
 ## v1.2.1 — Interaction requirements
 
-Distinguish batch and overall counts, select a newly converted image after a failed selection, and show keyboard focus on comparison controls.
+Distinguish batch and overall counts, select a single new result after a failed selection, and show keyboard focus on comparison controls.

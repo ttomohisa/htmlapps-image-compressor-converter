@@ -356,7 +356,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre></details>
-        <div data-bk-info data-name="Image Compressor &amp; Converter" data-version="1.2.1" data-built="2026-12-26 02:23 UTC" data-revision="" data-variant="">
+        <div data-bk-info data-name="Image Compressor &amp; Converter" data-version="1.2.1" data-built="2026-12-26 02:29 UTC" data-revision="" data-variant="">
           <p class="bk-credit">Copyright (c) 2026 ttomohisa</p>
           <div class="bk-source"><span data-bk-ja>ソースコード</span><span data-bk-en>Source code</span><a data-bk-source href="https://github.com/ttomohisa/htmlapps-image-compressor-converter" rel="noopener noreferrer" target="_blank">https://github.com/ttomohisa/htmlapps-image-compressor-converter</a></div>
           <div class="bk-actions">
@@ -373,7 +373,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRES
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 const APP_CONFIG={"$schema":"./schemas/app-config.schema.json","name":"Image Compressor \u0026 Converter","nameJa":"画像圧縮・変換ツール","slug":"htmlapps-image-compressor-converter","version":"1.2.1","description":"Smart-compress, convert, resize and prepare images for the web entirely in your browser.","descriptionJa":"Smart Optimize・目標容量・圧縮・変換・リサイズ・Web素材生成までブラウザー内だけで行う画像ツールです。","defaultLanguage":"auto","repository":{"owner":"ttomohisa","name":"htmlapps-image-compressor-converter"},"build":{"output":"dist/index.html","blockRuntimeNetwork":true,"selfExtract":{"enabled":true,"output":"dist/index.self-extract.html"}}};
-const BUILD_MANIFEST={"schemaVersion":1,"builder":"htmlapps-template-compatible/1.0","generatedAtUtc":"2026-12-26T02:23:19.2447984Z","app":{"name":"Image Compressor \u0026 Converter","slug":"htmlapps-image-compressor-converter","version":"1.2.1"},"dependencies":[]};
+const BUILD_MANIFEST={"schemaVersion":1,"builder":"htmlapps-template-compatible/1.0","generatedAtUtc":"2026-12-26T02:29:25.3198195Z","app":{"name":"Image Compressor \u0026 Converter","slug":"htmlapps-image-compressor-converter","version":"1.2.1"},"dependencies":[]};
 const EMBEDDED_ASSET_BUNDLE_BASE64="eyJzY2hlbWFWZXJzaW9uIjoxLCJkZXBlbmRlbmNpZXMiOnt9fQ==";
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -743,8 +743,8 @@ async function runBatch(worker, doneMessage, items = S.items.slice()) {
         await new Promise(resolve => setTimeout(resolve, 0));
       }
       // Keep a user's in-progress selection. Recover from an unreadable selection
-        // only when there is a usable result and the selection is unchanged.
-        if (!S.cancelRequested && S.selectedId === selectedAtStart && sel()?.status === 'error' && !sel().output && firstSuccess?.output && isLive(firstSuccess)) {
+        // only for a single result. Keep the results shortcut for multiple outputs.
+        if (!S.cancelRequested && S.selectedId === selectedAtStart && sel()?.status === 'error' && !sel().output && firstSuccess?.output && isLive(firstSuccess) && S.items.filter(x => x.output).length === 1) {
           selectImage(firstSuccess.id);
         }
         const allOK = S.items.filter(x => x.status === 'done').length;
