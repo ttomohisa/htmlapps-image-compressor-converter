@@ -34,7 +34,7 @@ test('keyboard activation opens the file picker belonging to the focused button'
 test('workbench header and footer align with the image workspace after adding a file', async () => {
   await page.locator('#fileInput').setInputFiles(await png());
   await page.locator('body.has-items').waitFor();
-  for (const width of [1920, 1360, 1024, 721, 720, 390]) {
+  for (const width of [1920, 1360, 1024, 821, 820, 721, 720, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const edges = await page.evaluate(() => {
       function contentEdges(selector) {
@@ -49,7 +49,8 @@ test('workbench header and footer align with the image workspace after adding a 
         footer: contentEdges('footer')
       };
     });
-    for (const name of width > 720 ? ['header', 'footer'] : ['header']) {
+    assert.equal(await page.locator('footer').isVisible(), width > 820, width + 'px shared footer visibility');
+    for (const name of width > 820 ? ['header', 'footer'] : ['header']) {
       edges[name].forEach((edge, i) => assert.ok(Math.abs(edge - edges.main[i]) <= 1,
         width + 'px ' + name + ' edge ' + edge + ' should align with ' + edges.main[i]));
     }
