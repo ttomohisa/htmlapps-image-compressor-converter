@@ -22,6 +22,13 @@ import { createHash } from 'node:crypto';
 import * as harness from './app-harness.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+test('the product spec and both quick starts document the configured version', () => {
+  const {version} = JSON.parse(read('app.config.json'));
+  assert.equal(read('APP_SPEC.md').match(/\*\*Version:\*\* (\d+\.\d+\.\d+)/)?.[1], version);
+  assert.equal(read('README.md').match(/\bversion\s+(\d+\.\d+\.\d+)/i)?.[1], version);
+  assert.equal(read('README.ja.md').match(/バージョン\s*(\d+\.\d+\.\d+)/)?.[1], version);
+});
+
 test('artifact overrides remain filesystem paths on both Windows and Unix', () => {
   assert.equal(typeof harness.appSourcePath, 'function');
   for (const path of ['C:\\work\\画像 tool\\dist\\index.html', '\\\\server\\share\\app.html', '/tmp/image tool/index.html']) assert.equal(harness.appSourcePath(path), path);

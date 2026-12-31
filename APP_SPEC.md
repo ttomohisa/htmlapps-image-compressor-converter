@@ -3,7 +3,7 @@
 ## Product identity
 
 - **Name:** 画像圧縮・変換ツール / Image Compressor & Converter
-- **Version:** 1.2.0 (canonical value in `app.config.json`)
+- **Version:** 1.2.2 (canonical value in `app.config.json`)
 - **Purpose:** Find a practical image output by comparing format, quality and dimensions entirely in the browser.
 - **Release artifacts:** `dist/index.html` and `dist/index.self-extract.html`
 - **Runtime network:** blocked with CSP `connect-src 'none'`
@@ -26,7 +26,7 @@ To adjust settings first, turn off **Compress on import** / **追加時に自動
 - Automatic comparisons preserve transparency, including a single translucent pixel at the original resolution.
 - Resize by long edge, width, height or no resize; preserve aspect ratio and never upscale.
 - Optional source retention when the converted file would be as large as the source or larger, provided the source fits any enabled size limit. Retained files keep their bytes and use the extension for the detected source format.
-- Batch completion and cancellation report successes and failures for that run. Cancellation takes effect between files. The list keeps failure counts visible alongside the size summary for available outputs.
+- Batch completion and cancellation distinguish successes and failures for that run from overall totals. Cancellation takes effect between files. The list keeps failure counts visible alongside the size summary for available outputs. If the selected image is unreadable and only one result is available, select it unless the user changed the selection during processing. Use a placeholder for unreadable thumbnails.
 - Both comparison views place the source on the left and the output on the right of the divider.
 - Amplified pixel-difference view for subtle compression changes.
 - On-demand format comparison measures the actual selectable output, including target size, dimensions and source retention. Selecting a card reuses its measured bytes, and changes to conversion settings invalidate previous comparisons.
@@ -35,6 +35,7 @@ To adjust settings first, turn off **Compress on import** / **追加時に自動
 - Single-image save and batch ZIP; batch ZIP preserves relative folder paths.
 - Save each output’s actual target (in bytes), including selected format candidates and retained originals. “Over limit only” filters the file list by positive byte excess from its own target; no target, no output, and exact matches are not over. A failed retry can still have a previous downloadable output. Filtering never changes the preview, ZIP checkboxes, ZIP contents, or bulk scope.
 - When multiple files are loaded, settings offer All images (default) or This image only, with the current filename. Manual conversion and automatic compression use the same explicit scope, separately from ZIP checkboxes. A current-only run preserves all other outputs and every custom basename. Import still processes only new files.
+- Closing settings with **Done** keeps existing outputs available for preview and saving. Mark each output made with different settings in the file list and show a notice on its preview. Compare against the settings used for that result, including queued imports and selected format cards. Restoring those settings or successfully reprocessing that image clears the notice.
 - A separate per-image checkbox chooses inclusion in **Save checked ZIP**, independently of preview selection and Remove selected. New stable image IDs default to included; inclusion stays in memory through rerenders, language changes, filename edits and reprocessing, and is removed with that image or clear-all.
 - All / None applies only to images with an available output. Waiting/error images without output are omitted; an existing output retained after a failed retry remains eligible under the existing conversion policy.
 - Show the checked eligible count. Disable checked ZIP, checkboxes and All / None during batch processing; disable checked ZIP at zero, and All / None when no outputs exist. Restore these states after completion or cancellation.
@@ -65,14 +66,16 @@ To adjust settings first, turn off **Compress on import** / **追加時に自動
 - Mobile file input states that multiple image selection is supported without desktop-only drag/drop or keyboard guidance.
 - Purpose icons and app identity icons use SVG, not emoji.
 - At widths up to 720px show the preview above the file list and batch controls. Keep **Settings** / **設定** in the safe-area-aware fixed bottom bar after import.
+- On phones, show temporary messages below the header without covering comparison, import or bottom bar controls. Dismiss the current message on language change and use the active language when a batch finishes.
+- Localize accessible names for close buttons, zoom buttons and slider, and the mobile action bar on every language change.
 - When an output exists, the mobile bar links directly to its preview. If the selected image failed, the shortcut opens an available result.
 - The mobile settings sheet closes when “Convert with settings” is executed.
-- Visible focus states and `prefers-reduced-motion` support are required.
+- Visible focus states, including the comparison sliders, and `prefers-reduced-motion` support are required.
 
 ## Responsive dialogs
 
 - Native modal dialogs lock background page scrolling while open and restore normal scrolling on dismissal.
-- Help starts with three short steps using the actions visible on the current screen. Separate expandable topics cover multiple images, formats and size limits, and privacy.
+- Help starts with three short steps using the actions visible on the current screen. Separate expandable topics cover multiple images, filenames, formats and size limits, and privacy. Name the disclosures that contain checked ZIP export, removal and filename editing, and explain how to apply changed settings.
 - Help keeps its heading and Close fixed while only its body scrolls within the available viewport and safe areas. Preserve the existing Export and Viewer shell allocations. Confirmation uses its own fixed header and internally scrolling body so short/narrow action buttons remain reachable.
 - The narrow Viewer toolbar reserves its existing button widths while its zoom range can shrink; the comparison range stays inside the toolbar. Export grid/code content has zero-minimum containment instead of forcing horizontal overflow.
 - At widths up to 420px, the app title wraps without shrinking language or Help actions. Preserve the brand artwork.
@@ -119,7 +122,3 @@ To adjust settings first, turn off **Compress on import** / **追加時に自動
 - Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
 - Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
 - Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
-
-## v1.2.1 — Interaction requirements
-
-Distinguish batch and overall counts, select a single new result after a failed selection, and show keyboard focus on comparison controls.
