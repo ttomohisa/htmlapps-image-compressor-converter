@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "builder": "htmlapps-template-compatible/1.0",
-  "generatedAtUtc": "2026-12-26T02:29:25.3198195Z",
+  "generatedAtUtc": "2026-12-31T18:49:43.0000000Z",
   "app": {
     "name": "Image Compressor & Converter",
     "slug": "htmlapps-image-compressor-converter",
-    "version": "1.2.1"
+    "version": "1.2.2"
   },
   "dependencies": []
 }
