@@ -1,13 +1,16 @@
 # Changelog
 
+## 1.2.2 - 2026-12-31
+
+- On phones, completion messages appear below the header, clear of the comparison, image picker and save controls. Switching languages dismisses the current message. A running batch reports its result in the new language.
+- The preview and file list identify results made with earlier settings. **Done** keeps the previously generated file available for saving until you compress or convert again.
+- Help now shows where to edit filenames, save checked images to a ZIP, remove an image and apply settings in Japanese and English.
+- Unreadable images have a placeholder in the file list. Close buttons, zoom controls and the mobile action bar have accessible names in the selected language.
+
 ## 1.2.1 - 2026-12-26
 
 - Distinguish batch and overall counts, select a single new result after a failed selection, and show keyboard focus on comparison controls.
-
-## Unreleased
-
-- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
-- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Add the offline source address to **About this app** and a **Copy version info** action with a manual fallback when clipboard access is denied.
 
 ## 1.2.0 - 2026-11-27
 

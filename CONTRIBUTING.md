@@ -12,7 +12,7 @@ On same-repository PRs to `main`, the preview build also runs Chromium checks fo
 
 ## Publish a version
 
-1. Increase `version` in `app.config.json` to a stable `X.Y.Z`. Add a `## X.Y.Z - YYYY-MM-DD` entry to [the changelog](CHANGELOG.md). Its body becomes the release notes. Update the version in [the product specification](APP_SPEC.md) and regenerate the tracked HTML with the repository check.
+1. Increase `version` in `app.config.json` to a stable `X.Y.Z`. Add a `## X.Y.Z - YYYY-MM-DD` entry to [the changelog](CHANGELOG.md). Its body becomes the release notes. Update the version in [the product specification](APP_SPEC.md) and both README quick starts, then regenerate the tracked HTML with the repository check.
 2. Merge the change into `main`. The release workflow compares the version at the tip before the push with the version at the newly pushed commit. An increase triggers verification and publication of a GitHub Release tagged `vX.Y.Z` at that commit.
 3. Verify the release tag and both downloadable assets, `index.html` and `index.self-extract.html`. The bilingual README links use these stable asset names. [Release history](https://github.com/ttomohisa/htmlapps-image-compressor-converter/releases)
 

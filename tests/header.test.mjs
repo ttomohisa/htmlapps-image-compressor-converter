@@ -6,6 +6,21 @@ import { app, html } from './app-harness.mjs';
 const config = JSON.parse(readFileSync(new URL('../app.config.json', import.meta.url), 'utf8'));
 const versionLabel = 'v' + config.version;
 
+test('Help names each disclosure before its controls in both languages', () => {
+  const {I} = app([]);
+  for (const copy of [I.ja, I.en]) {
+    for (const [step, disclosure, control] of [
+      [copy.helpChecked, copy.fileOptions, copy.saveChecked],
+      [copy.helpRemove, copy.fileOptions, copy.removeSelected],
+      [copy.helpFilename, copy.fileDetails, copy.saveFilename]
+    ]) {
+      assert.ok(step.includes(disclosure) && step.indexOf(control) > step.indexOf(disclosure), step);
+    }
+    assert.ok(copy.helpSettings.includes(copy.closeSettingsDone));
+    assert.ok(copy.helpSettings.includes(copy.compressAction) && copy.helpSettings.includes(copy.processManual));
+  }
+});
+
 test('only About this app and the informational footer show the configured release version', () => {
   assert.match(html, /"完全ローカル処理"/);
   assert.match(html, /"Fully local processing"/);

@@ -12,11 +12,11 @@ A single-file app for PNG, JPEG and WebP. Add images to compress them on your de
 
 ## Quick start
 
-[Open the deployed app on GitHub Pages](https://ttomohisa.github.io/htmlapps-image-compressor-converter/). The following steps describe version 1.2.0.
+[Open the deployed app on GitHub Pages](https://ttomohisa.github.io/htmlapps-image-compressor-converter/). The following steps describe version 1.2.2.
 
 1. **Add images.** Choose one or more files, drop them onto the desktop picker or paste a copied image with **Ctrl+V** on desktop. Compression starts as soon as you add them.
 2. **Compare.** Drag the preview divider to see the original on the left and the result on the right. Check the output size and savings. Choose another file in the list to review it.
-3. **Save.** Choose **Save this image** for the previewed result. To save several together, use the batch controls by the file list. Adding more images compresses the new files and keeps earlier results available.
+3. **Save.** To rename the result, open **Filename and output details** below the preview. Choose **Save this image** on desktop or **Save** on a phone. With multiple results, **Save ZIP** in the bottom bar saves them together. Adding more images compresses only the new files.
 
 To choose settings before compression, turn off **Compress on import**. Open **Compression settings** (or **Settings** in the phone’s bottom bar after import), choose a purpose or size limit and press **Compress** when ready.
 
@@ -32,10 +32,11 @@ On a phone, the file list sits below the preview. **View results** in the bottom
 
 ![Mobile UI](assets/screenshot-mobile-en.png)
 
-Find the version, license and build time (UTC) under **? → App information**.
+Find the version, license and build time (UTC) under **? → About this app**.
 
 ## Compression settings
 
+- **Done** closes settings and keeps the previous result for saving. **Settings not applied** marks affected images in the list and preview. Choose **Compress** or **Convert with settings** to apply your changes.
 - To redo one file in a batch, preview it first. In **Apply to**, select **This image only** and check the filename, then choose **Compress** or **Convert with settings**. **All images** includes files hidden by the list filter. Neither action changes your ZIP checkboxes.
 - **Over limit only** appears after a conversion with a size target. Each result is compared with the limit used for that file, not a later edit to the settings. The list shows how much larger the output is. Filtering does not change the preview or which files are saved.
 
@@ -46,9 +47,9 @@ Automatic compression compares formats and quality on your device. It preserves 
 
 ## Save several images
 
-Save all finished images together, or check the ones you want and choose **Save checked ZIP**. Checking an image selects it for the ZIP independently of which preview is open. **All / None** changes the selection for finished images.
+To save a subset, check the images you want, open **Manage files and ZIP** below the list and choose **Save checked ZIP**. **All / None** changes the checkboxes for finished images. To remove the image in the preview, open the same section and choose **Remove selected**. Your original file stays on your device.
 
-Saving all downloads an image directly for one result and a ZIP for several. **Save checked ZIP** always downloads a ZIP, even for one image. You can edit filenames before saving. When you add a folder, its structure is preserved in the ZIP. Matching names in the same folder receive numbered suffixes.
+Saving all downloads an image directly for one result and a ZIP for several. **Save checked ZIP** always downloads a ZIP, even for one image. When you add a folder, its structure is preserved in the ZIP. Matching names in the same folder receive numbered suffixes.
 
 ## Compare image quality
 
@@ -156,6 +157,4 @@ Licensed under the [MIT License](LICENSE).
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.
 
-## v1.2.1
-
-Distinguish batch and overall counts, select a single new result after a failed selection, and show keyboard focus on comparison controls.
+See the [changelog](CHANGELOG.md) for changes in each version.

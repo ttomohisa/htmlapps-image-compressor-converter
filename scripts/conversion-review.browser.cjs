@@ -70,6 +70,7 @@ test('format cards show the size and dimensions that are actually selected under
   const description = await pngCard.locator('.candidate-meta').innerText({ timeout: 30000 });
   await pngCard.click();
   await page.locator('#saveCard').waitFor();
+  assert.ok(await page.locator('#settingsNotice').isHidden(), 'the selected format uses the measured settings');
   const size = (await page.locator('#outputSizeValue').innerText()).split(' · ')[0];
   const dimensions = await page.locator('#dimensionValue').innerText();
   assert.equal(description, size + ' · ' + dimensions);
@@ -231,6 +232,7 @@ async function waitForIdle(doneCount) {
 }
 async function pauseFirstEncode() {
   await page.evaluate(() => {
+    delete window.resumeEncode;
     const native = HTMLCanvasElement.prototype.toBlob;
     HTMLCanvasElement.prototype.toBlob = function(...args) {
       HTMLCanvasElement.prototype.toBlob = native;
@@ -238,11 +240,122 @@ async function pauseFirstEncode() {
     };
   });
 }
-async function downloadOutput() {
+async function downloadOutput(selector = '#downloadSelectedButton') {
   const event = page.waitForEvent('download');
-  await page.locator('#downloadSelectedButton').click();
+  await page.locator(selector).click();
   const download = await event;
   return {name: download.suggestedFilename(), bytes: await readFile(await download.path())};
+}
+for (const [width, height] of [[320, 568], [360, 640], [390, 844]]) {
+  test('completion messages leave phone controls visible in both languages at ' + width + 'px', async () => {
+    await page.setViewportSize({width, height});
+    const image = await png();
+    for (const language of ['ja', 'en']) {
+      await page.locator('#fileInput').setInputFiles({...image, name: language + '.png'});
+      await waitForIdle(language === 'ja' ? 1 : 2);
+      const toast = page.locator('#toast.show');
+      assert.match(await toast.innerText(), language === 'ja' ? /圧縮が完了/ : /Compression complete/);
+      assert.ok(await toast.isVisible());
+      const overlaps = await toast.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const controls = document.querySelectorAll(
+          '#compareRange, #compareTools, #differenceButton, #compareFormatsButton, #dropZone, .mobile-bar, .header-actions');
+        return [...controls].filter(control => {
+          const r = control.getBoundingClientRect();
+          return r.top < box.bottom && r.bottom > box.top && r.left < box.right && r.right > box.left;
+        }).map(control => control.id || control.className);
+      });
+      assert.deepEqual(overlaps, [], language);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.locator('#languageButton').click();
+      assert.equal(await page.locator('#toast').textContent(), '');
+      assert.equal(await toast.count(), 0);
+    }
+  });
+}
+
+test('switching languages during compression and format comparison leaves no previous-language message', async () => {
+  await pauseFirstEncode();
+  await page.locator('#fileInput').setInputFiles(await png());
+  await page.waitForFunction(() => typeof window.resumeEncode === 'function');
+  await page.locator('#languageButton').click();
+  await page.evaluate(() => window.resumeEncode());
+  await waitForIdle(1);
+  assert.match(await page.locator('#toast').innerText(), /Compression complete.*1 succeeded, 0 failed/);
+  await pauseFirstEncode();
+  await page.locator('#compareFormatsButton').click();
+  await page.waitForFunction(() => typeof window.resumeEncode === 'function');
+  assert.match(await page.locator('#toast').innerText(), /Comparing formats/);
+  await page.locator('#languageButton').click();
+  assert.equal(await page.locator('#toast').textContent(), '');
+  await page.evaluate(() => window.resumeEncode());
+  await page.locator('.candidate-card').first().waitFor();
+});
+
+test('close, zoom and mobile action names follow repeated language switches', async () => {
+  await page.setViewportSize({width: 360, height: 640});
+  await page.locator('#fileInput').setInputFiles(await png());
+  await waitForIdle(1);
+  await page.locator('#compareFormatsButton').click();
+  await page.locator('.candidate-card').first().waitFor();
+  assert.equal(await page.locator('#toast').textContent(), '', 'comparison progress ends with the comparison');
+  assert.ok(await page.locator('#closeCandidatesButton').evaluate(button => {
+    const box = button.getBoundingClientRect();
+    return document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2) === button;
+  }), 'the sticky header leaves the format comparison close button reachable');
+  for (const lang of ['ja', 'en', 'ja']) {
+    const ja = lang === 'ja';
+    const close = ja ? '閉じる' : 'Close';
+    assert.ok(await page.getByRole('navigation', {name: ja ? 'スマホの操作' : 'Mobile actions'}).isVisible());
+    assert.equal(await page.locator('#closeCandidatesButton').getAttribute('aria-label'), close);
+    await page.locator('#openViewerButton').click();
+    const viewer = page.locator('#viewerDialog');
+    assert.ok(await viewer.getByRole('slider', {name: ja ? '拡大率' : 'Zoom level'}).isVisible());
+    for (const name of ja ? ['縮小', '拡大'] : ['Zoom out', 'Zoom in']) {
+      assert.ok(await viewer.getByRole('button', {name, exact: true}).isVisible());
+    }
+    await viewer.getByRole('button', {name: close}).click();
+    await page.locator('#exportButton').click();
+    await page.locator('#exportDialog').getByRole('button', {name: close}).click();
+    if (!await page.locator('#fileOptions').evaluate(el => el.open)) await page.locator('#fileOptions summary').click();
+    await page.locator('#removeSelectedButton').click();
+    await page.locator('#confirmDialog').getByRole('button', {name: close}).click();
+    await page.locator('#languageButton').click();
+  }
+});
+
+for (const [width, height] of [[1360, 900], [360, 640]]) {
+  test('Done keeps the saved bytes until settings are applied at ' + width + 'px', async () => {
+    await page.setViewportSize({width, height});
+    await page.locator('#fileInput').setInputFiles(await png());
+    await waitForIdle(1);
+    const save = width <= 720 ? '#mobileSaveButton' : '#downloadSelectedButton';
+    const original = await downloadOutput(save);
+    const notice = page.locator('#settingsNotice');
+    assert.ok(await notice.isHidden());
+    await openSettings();
+    await page.locator('[data-preset="convert"]').click();
+    await page.locator('#closeSettingsButton').click();
+    await notice.waitFor();
+    assert.match(await notice.innerText(), /未反映/);
+    assert.ok(await page.locator('.settings-pending').isVisible());
+    await page.locator('#languageButton').click();
+    assert.match(await notice.innerText(), /previous result/);
+    assert.deepEqual(await downloadOutput(save), original);
+    await openSettings();
+    await page.locator('[data-preset="web"]').click();
+    await page.keyboard.press('Escape');
+    await notice.waitFor({state: 'hidden'});
+    assert.ok(await page.locator('.settings-pending').isHidden());
+    await openSettings();
+    await page.locator('[data-preset="convert"]').click();
+    await page.locator('.advanced-settings summary').click();
+    await page.locator('[data-format="image/jpeg"]').click();
+    await page.locator('#processButton').click();
+    await waitForIdle(1);
+    assert.ok(await notice.isHidden());
+    assert.equal((await downloadOutput(save)).name, 'logo.jpg');
+  });
 }
 test('the default picker produces a downloadable result and duplicate or later imports preserve it', async () => {
   assert.ok(await page.locator('#autoCompressInput').isChecked());
@@ -359,6 +472,7 @@ test('files appended during automatic compression keep the settings from each im
   await page.evaluate(() => window.resumeEncode());
   await waitForIdle(2);
   assert.equal(await page.locator('#dimensionValue').textContent(), '300 × 200');
+  assert.equal(await page.locator('.settings-pending:visible').count(), 2, 'both imports predate the last edit');
   await page.locator('.file-row').nth(1).click();
   assert.equal(await page.locator('#dimensionValue').textContent(), '150 × 100');
 });
@@ -379,10 +493,22 @@ test('a new import waits for an active manual conversion and then uses Smart Opt
   await page.locator('.file-row').nth(1).click();
   assert.equal(await page.locator('#optimizationNote').evaluate(el => el.hidden), false);
 });
+test('an unreadable thumbnail has a fallback even before manual conversion', async () => {
+  await page.locator('#autoCompressInput').uncheck();
+  await page.locator('#fileInput').setInputFiles(damaged);
+  await page.locator('.file-row .thumb-fallback').waitFor();
+  assert.ok(await page.locator('.file-status.waiting').isVisible());
+  assert.equal(await page.locator('.file-row img').count(), 0);
+});
+
 test('an automatic mixed batch announces actual successes and failures', async () => {
   await page.locator('#fileInput').setInputFiles([await png(), damaged]);
   await page.waitForFunction(() => document.querySelector('.file-status.error') && !document.querySelector('#smartOptimizeButton').disabled);
   assert.match(await page.locator('#toast').innerText(), /1枚成功.*1枚失敗/);
+  const broken = page.locator('.file-row').filter({hasText: damaged.name});
+  assert.equal(await broken.locator('img').count(), 0);
+  assert.ok(await broken.locator('.thumb-fallback').isVisible());
+  assert.equal(await page.locator('.file-row img.thumb').count(), 1);
   await page.locator('#languageButton').click();
   assert.match(await page.locator('#batchSummary').innerText(), /1 succeeded.*1 failed/);
 });
@@ -452,9 +578,11 @@ for (const [width,lang] of [[1280,'ja'],[320,'en']]) test('over-limit filter and
   const advanced=page.locator('.advanced-settings');
   if(!await advanced.evaluate(el=>el.open))await advanced.locator('summary').click();
   await page.locator('[data-format="image/png"]').click();
-  await page.locator('#targetToggle').check({force:true});
+  await page.locator('label.switch').filter({has: page.locator('#targetToggle')}).click();
+  assert.ok(await page.locator('#targetToggle').isChecked());
   await page.locator('#targetKb').fill('5.01');await page.locator('#targetKb').press('Tab');
-  await page.locator('#keepSmallerToggle').uncheck({force:true});
+  await page.locator('label.switch').filter({has: page.locator('#keepSmallerToggle')}).click();
+  assert.ok(!await page.locator('#keepSmallerToggle').isChecked());
   await page.locator('#processButton').click();
   await waitForIdle(2);
   const rows=page.locator('.file-row');
@@ -477,7 +605,10 @@ for (const [width,lang] of [[1280,'ja'],[320,'en']]) test('over-limit filter and
   await page.locator('#smartOptimizeButton').click();
   await page.locator('#filterEmpty').waitFor();
   assert.equal(await rows.count(),0); assert.equal(await page.locator('#outputFilenameInput').inputValue(),'poster');
+  assert.ok(await page.locator('#settingsNotice').isHidden());
   await page.locator('#overLimitFilter').uncheck();await rows.filter({hasText:'logo.png'}).click();
+  assert.ok(await page.locator('#settingsNotice').isVisible());
+  assert.equal(await page.locator('.settings-pending:visible').count(), 1);
   assert.deepEqual(await downloadOutput(),small);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
